@@ -1,0 +1,176 @@
+/*
+ * DISPOSICIÓN PROTEGIDA · QUINIGOL / COPA DEL REY
+ *
+ * Esta hoja se carga DESPUÉS de styles.css. No añadir reglas generales
+ * después de ella en index.html: evita que mejoras de otras tarjetas
+ * vuelvan a superponer los escudos, el icono de Copa o los resultados.
+ *
+ * La clase .is-cup se aplica por competición, sin filtros por fechas:
+ * funciona tanto en jornadas históricas como actuales y futuras.
+ * El estado SELAE/JUGADO ocupa una fila distinta de la cabecera.
+ */
+
+/* Quinigol Copa v273: la numeración, escudo de competición y equipos
+   ocupan áreas independientes. Evita cualquier salto por flex-wrap. */
+.qg-match-card.is-cup .qg-card-head,
+.qg-match-card.is-cup .qg-card-head.has-live-score{
+  display:grid!important;
+  grid-template-columns:40px minmax(0,1fr) max-content!important;
+  grid-template-rows:auto auto!important;
+  grid-template-areas:none!important;
+  column-gap:11px!important;
+  row-gap:7px!important;
+  align-items:start!important;
+  min-width:0!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-index-competition{
+  grid-column:1!important;
+  grid-row:1!important;
+  position:relative!important;
+  z-index:0!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  width:40px!important;
+  min-width:40px!important;
+  max-width:40px!important;
+  height:auto!important;
+  overflow:visible!important;
+  margin:0!important;
+  padding:0!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-index-competition>.match-index{
+  position:relative!important;
+  flex:0 0 31px!important;
+  width:31px!important;
+  min-width:31px!important;
+  max-width:31px!important;
+  height:31px!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-index-competition>.match-competition-badge{
+  position:relative!important;
+  flex:0 0 23px!important;
+  width:23px!important;
+  min-width:23px!important;
+  max-width:23px!important;
+  height:23px!important;
+  margin:0!important;
+  z-index:0!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture{
+  grid-column:2!important;
+  grid-row:1!important;
+  min-width:0!important;
+  width:100%!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  align-self:start!important;
+  display:grid!important;
+  grid-template-rows:auto auto!important;
+  row-gap:6px!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture>.qg-card-team{
+  display:grid!important;
+  grid-template-columns:25px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  column-gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:27px!important;
+  margin:0!important;
+  padding:0!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture>.qg-card-team>.team-crest{
+  position:relative!important;
+  grid-column:1!important;
+  grid-row:1!important;
+  justify-self:start!important;
+  flex:none!important;
+  width:23px!important;
+  height:23px!important;
+  min-width:23px!important;
+  max-width:23px!important;
+  margin:0!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture>.qg-card-team>span:not(.team-crest):not(.team-position){
+  grid-column:2!important;
+  grid-row:1!important;
+  min-width:0!important;
+  width:auto!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.2!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture>.qg-card-team>.qg-head-score{
+  grid-column:3!important;
+  grid-row:1!important;
+  margin:0!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-live-header-score{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  align-self:center!important;
+  position:static!important;
+  transform:none!important;
+  max-width:100%!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-tv-inline{
+  grid-column:1 / 3!important;
+  grid-row:2!important;
+  justify-self:start!important;
+  align-self:center!important;
+  width:auto!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-card-kickoff{
+  grid-column:3!important;
+  grid-row:2!important;
+  justify-self:end!important;
+  align-self:center!important;
+  text-align:right!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+}
+.qg-match-card.is-cup>.qg-cup-resolution-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  flex-wrap:wrap!important;
+  gap:6px!important;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin:9px 0 0;
+  padding:0 1px;
+  position:static!important;
+  clear:both;
+}
+.qg-match-card.is-cup>.qg-cup-resolution-row>*{
+  position:static!important;
+  flex:0 1 auto;
+  max-width:100%;
+}
+@media(max-width:430px){
+  .qg-match-card.is-cup .qg-card-head,
+  .qg-match-card.is-cup .qg-card-head.has-live-score{
+    grid-template-columns:34px minmax(0,1fr) max-content!important;
+    column-gap:8px!important;
+  }
+  .qg-match-card.is-cup .qg-card-head>.qg-index-competition{
+    width:34px!important;
+    min-width:34px!important;
+    max-width:34px!important;
+  }
+  .qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture>.qg-card-team{
+    grid-template-columns:23px minmax(0,1fr) auto!important;
+    column-gap:6px!important;
+  }
+}

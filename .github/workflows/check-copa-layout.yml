@@ -1,0 +1,18 @@
+name: Comprobar diseño de Copa del Rey
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  copa-layout:
+    name: Diseño de Copa sin solapamientos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9baea8e # v4.2.2
+      - name: Validar las reglas de cabecera y la caché
+        run: node --test tests/copa-layout.test.mjs
