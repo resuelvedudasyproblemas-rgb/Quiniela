@@ -148,18 +148,11 @@ function teamInlineHtml(name,logoUrl="",position=null){
   return `<span class="team-inline">${teamCrestHtml(name,"sm",logoUrl)}${teamPositionHtml(position,true)}<span>${escapeHtml(displayTeamName(name))}</span></span>`;
 }
 
-// Aplicar las mejoras nuevas solo a las jornadas publicadas desde
-// diciembre de 2026. Las previas mantienen su presentación histórica.
-// No depender de status=finished: las próximas siguen siendo elegibles
-// cuando terminen y entren en el historial.
-const COPA_VISUAL_DESDE="2026-12-01";
-function copaFutureRulesEnabled(m){
-  if(!isCupCompetition(m))return false;
-  const j=journeys.find(x=>Number(x.id)===Number(m?.journey_id));
-  return Boolean(j&&String(j.draw_date||"").slice(0,10)>=COPA_VISUAL_DESDE);
-}
+// Ninguna jornada de Copa del Rey tiene una tabla clasificatoria propia.
+// Aplicar a TODAS las jornadas, pasadas, actuales y futuras, incluidas las
+// vistas de historial, sin depender de un estado o fecha de implantación.
 function positionForMatch(m,position){
-  return copaFutureRulesEnabled(m)?null:position;
+  return isCupCompetition(m)?null:position;
 }
 function fixtureMiniHtml(m){
   return `<span class="fixture-mini"><span class="fixture-mini-team">${teamCrestHtml(m.home,"xs",m.home_logo_url)}${teamPositionHtml(positionForMatch(m,m.home_position),true)}<span>${escapeHtml(displayTeamName(m.home))}</span></span><span class="fixture-mini-sep">–</span><span class="fixture-mini-team">${teamCrestHtml(m.away,"xs",m.away_logo_url)}${teamPositionHtml(positionForMatch(m,m.away_position),true)}<span>${escapeHtml(displayTeamName(m.away))}</span></span></span>${matchExceptionBadgeHtml(m)}`;
@@ -1930,7 +1923,7 @@ function openMatchDetail(n,jid=journey?.id){
   const j=journeys.find(x=>x.id===jid),m=allMatches.find(x=>x.journey_id===jid&&x.number===n);if(!j||!m)return;
   const p1=memberBySlot(1),p2=memberBySlot(2),a=p1?displayPickForJourney(p1.user_id,jid,n):"—",b=p2?displayPickForJourney(p2.user_id,jid,n):"—",actual=calculatedResultForMatch(m),resolved=matchCalculated(m),official=matchResolved(m);
   $("#matchDetailTitle").textContent=`J${j.number} · Partido ${n}`;
-  $("#matchDetailContent").innerHTML=`<div class="match-detail-fixture"><div>${teamCrestHtml(m.home,"",m.home_logo_url)}<strong>${escapeHtml(displayTeamName(m.home))}</strong>${teamPositionHtml(positionForMatch(m,m.home_position))}</div><div class="match-detail-score">${resolved?`<small>${m.resolution_method==="draw"?"SORTEO SELAE":"FINAL"}</small><strong>${m.resolution_method==="draw"?escapeHtml(actual):m.home_score!=null&&m.away_score!=null?`${m.home_score}–${m.away_score}`:m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:escapeHtml(actual.replace("-","–"))}</strong>`:matchExceptionStatus(m)?`<small>${escapeHtml(matchExceptionLabel(m).toUpperCase())}</small><strong>${m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:"–"}</strong>`:"<strong>VS</strong>"}</div><div>${teamCrestHtml(m.away,"",m.away_logo_url)}<strong>${escapeHtml(displayTeamName(m.away))}</strong>${teamPositionHtml(positionForMatch(m,m.away_position))}</div></div><div class="match-detail-meta"><span>◷ ${escapeHtml(formatKickoff(m.kickoff))}</span>${resolved&&n<=14?`<span>Signo: <b>${escapeHtml(actual)}</b></span>`:""}</div><div class="match-detail-picks ${n===15?"pleno-detail-picks":""}"><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(a,m):""}"><span>${escapeHtml(p1?.display_name||"Jugador 1")}</span><strong>${a}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(a,m)):resolved&&a!=="—"?(a===actual?"Acierto":"Fallo"):""}</small></div><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(b,m):""}"><span>${escapeHtml(p2?.display_name||"Jugador 2")}</span><strong>${b}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(b,m)):resolved&&b!=="—"?(b===actual?"Acierto":"Fallo"):""}</small></div>${n===15?`<div class="pleno-detail-shared state-${plenoSharedPresentation(m,jid).status}"><span>Pleno conjunto · apuesta única</span><strong>${escapeHtml(plenoSharedPresentation(m,jid).value)}</strong><small>${plenoPickVisualLabel(plenoSharedPresentation(m,jid).status)}</small></div>`:""}</div>${matchExceptionStatus(m)?matchExceptionNoticeHtml(m):resolved?"":tvBroadcastHtml(m)}${resolved?officialResolutionInfoHtml(m):""}`;
+  $("#matchDetailContent").innerHTML=`<div class="match-detail-fixture"><div>${teamCrestHtml(m.home,"",m.home_logo_url)}<strong>${escapeHtml(displayTeamName(m.home))}</strong>${teamPositionHtml(positionForMatch(m,m.home_position))}</div><div class="match-detail-score">${resolved?`<small>${m.resolution_method==="draw"?"SORTEO SELAE":"FINAL"}</small><strong>${m.resolution_method==="draw"?escapeHtml(actual):m.home_score!=null&&m.away_score!=null?`${m.home_score}–${m.away_score}`:m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:escapeHtml(actual.replace("-","–"))}</strong>`:matchExceptionStatus(m)?`<small>${escapeHtml(matchExceptionLabel(m).toUpperCase())}</small><strong>${m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:"–"}</strong>`:"<strong>VS</strong>"}</div><div>${teamCrestHtml(m.away,"",m.away_logo_url)}<strong>${escapeHtml(displayTeamName(m.away))}</strong>${teamPositionHtml(positionForMatch(m,m.away_position))}</div></div><div class="match-detail-meta"><span>◷ ${escapeHtml(formatKickoff(m.kickoff))}</span>${cupRoundBadgeHtml(m)}${resolved&&n<=14?`<span>Signo: <b>${escapeHtml(actual)}</b></span>`:""}</div><div class="match-detail-picks ${n===15?"pleno-detail-picks":""}"><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(a,m):""}"><span>${escapeHtml(p1?.display_name||"Jugador 1")}</span><strong>${a}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(a,m)):resolved&&a!=="—"?(a===actual?"Acierto":"Fallo"):""}</small></div><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(b,m):""}"><span>${escapeHtml(p2?.display_name||"Jugador 2")}</span><strong>${b}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(b,m)):resolved&&b!=="—"?(b===actual?"Acierto":"Fallo"):""}</small></div>${n===15?`<div class="pleno-detail-shared state-${plenoSharedPresentation(m,jid).status}"><span>Pleno conjunto · apuesta única</span><strong>${escapeHtml(plenoSharedPresentation(m,jid).value)}</strong><small>${plenoPickVisualLabel(plenoSharedPresentation(m,jid).status)}</small></div>`:""}</div>${matchExceptionStatus(m)?matchExceptionNoticeHtml(m):resolved?"":tvBroadcastHtml(m)}${resolved?officialResolutionInfoHtml(m):""}`;
   $("#matchDetailDialog").showModal();
 }
 async function activateView(view){
@@ -2437,12 +2430,16 @@ function isCupCompetition(comp){
     /copa del rey/i.test(String(comp?.name||comp?.competition_name||""));
 }
 function cupRoundLabel(m){
-  if(!copaFutureRulesEnabled(m))return "";
+  if(!isCupCompetition(m))return "";
   const time=m?.kickoff?new Date(m.kickoff).getTime():NaN;
+  // RFEF 2026/27: primera eliminatoria, 27-29 de octubre, con partidos
+  // aplazados disputados hasta el 5 de noviembre.
+  if(Number.isFinite(time)&&time>=Date.UTC(2026,9,27)&&time<Date.UTC(2026,10,8))
+    return "1.ª eliminatoria";
   // RFEF: segunda eliminatoria del 1 al 3 de diciembre de 2026.
-  // Otras rondas: indicar solo que es eliminatoria hasta verificarlas.
   if(Number.isFinite(time)&&time>=Date.UTC(2026,11,1)&&time<Date.UTC(2026,11,4))
     return "2.ª eliminatoria";
+  // No inventar fases de otros encuentros sin confirmación documental.
   return "Eliminatoria";
 }
 function cupRoundBadgeHtml(m){
@@ -2477,7 +2474,10 @@ function matchCompetitionBadgeHtml(m){
   return `<span class="match-competition-badge ${isCupCompetition(m)?"is-cup":""}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}"><b class="match-competition-fallback">${escapeHtml(leagueShortLabel(name))}</b><img src="${escapeHtml(primary)}" data-logo-fallback="${escapeHtml(fallback)}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onload="this.previousElementSibling.style.display='none'" onerror="const f=this.dataset.logoFallback;if(f&&this.src!==f){this.src=f}else this.remove()"></span>`;
 }
 function historyFixtureHtml(m){
-  const row=(name,logo,position,side)=>`<span class="history-fixture-team ${side}">${teamCrestHtml(name,"xs",logo)}<span class="history-team-pos">${Number(position)>0?Number(position)+".º":""}</span><span class="history-team-name">${escapeHtml(displayTeamName(name))}</span></span>`;
+  const row=(name,logo,position,side)=>{
+    const hasPosition=Number(position)>0;
+    return `<span class="history-fixture-team ${side}${hasPosition?"":" no-position"}">${teamCrestHtml(name,"xs",logo)}${hasPosition?`<span class="history-team-pos">${Number(position)}.º</span>`:""}<span class="history-team-name">${escapeHtml(displayTeamName(name))}</span></span>`;
+  };
   return `<span class="history-fixture-grid">${row(m.home,m.home_logo_url,positionForMatch(m,m.home_position),"home")}${row(m.away,m.away_logo_url,positionForMatch(m,m.away_position),"away")}</span>`;
 }
 function journeyCompetitions(j=journey){
@@ -3249,6 +3249,7 @@ function openHistory(jid){
           ${resultSign?`<small>Signo ${resultSign}</small>`:""}
         </div>
       </div>
+      ${cupRoundBadgeHtml(m)?`<div class="cup-round-row">${cupRoundBadgeHtml(m)}</div>`:""}
       <div class="history-detail-picks ${p15?"has-shared-pleno":""}">
         <div class="history-player-pick player-one ${ca}">
           <div><i></i><span>${escapeHtml(p1?.display_name||"Jugador 1")}</span></div>
