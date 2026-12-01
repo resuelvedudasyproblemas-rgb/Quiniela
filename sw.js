@@ -1,4 +1,4 @@
-const CACHE="quiniela-v271";
+const CACHE="quiniela-v272";
 const CORE=["./","index.html","styles.css?v=228","app.js?v=243","team-logos.js?v=1","journey-archive.js?v=2","config.js","sofa-client.js?v=1","manifest.webmanifest","icon-192.svg","icon-512.svg"];
 
 self.addEventListener("install",event=>{
