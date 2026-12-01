@@ -1,5 +1,5 @@
-const CACHE="quiniela-v266";
-const CORE=["./","index.html","styles.css?v=223","app.js?v=239","journey-archive.js?v=2","config.js","sofa-client.js?v=1","manifest.webmanifest","icon-192.svg","icon-512.svg"];
+const CACHE="quiniela-v267";
+const CORE=["./","index.html","styles.css?v=224","app.js?v=240","journey-archive.js?v=2","config.js","sofa-client.js?v=1","manifest.webmanifest","icon-192.svg","icon-512.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(

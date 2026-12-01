@@ -10626,3 +10626,41 @@ html[data-theme="dark"] #walletDialog .wallet-history-group-head .plus{color:#83
 @media(max-width:430px){
   .cup-round-chip{font-size:.54rem;padding:2px 4px;min-height:18px}
 }
+
+/* Copa del Rey: fase en fila propia, sin ocupar el ancho reservado para
+   el número o la columna de escudos. Corrige el solapamiento en móvil. */
+.match-card > .cup-round-row,
+.qg-match-card > .cup-round-row{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:5px;
+  max-width:100%;
+  min-width:0;
+  margin:8px 0 0;
+  padding:0 2px;
+  clear:both;
+}
+.match-card > .cup-round-row .cup-round-chip,
+.qg-match-card > .cup-round-row .cup-round-chip{
+  position:static;
+  display:inline-flex;
+  flex:0 1 auto;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:normal;
+  line-height:1.2;
+}
+.qg-match-card .qg-card-head>.qg-index-competition{
+  width:31px;
+  min-width:31px;
+  max-width:31px;
+}
+@media(max-width:430px){
+  .match-card > .cup-round-row,
+  .qg-match-card > .cup-round-row{
+    margin-top:7px;
+    padding-inline:1px;
+  }
+}
