@@ -10713,36 +10713,74 @@ html[data-theme="dark"] #walletDialog .wallet-history-group-head .plus{color:#83
   white-space:normal;
 }
 
-/* Copa del Rey v270: cabecera compacta sin escudos repetidos ni superpuestos.
-   Los dos escudos verdaderos se mantienen en el bloque de marcadores. */
-.qg-match-card.is-cup .qg-card-head .qg-cup-header-fixture{
+/* Copa del Rey v271: mantener ambos pares de escudos como en el diseño
+   original, reservando una zona independiente para el logo de la competición. */
+.qg-match-card.is-cup .qg-card-head{
+  column-gap:9px!important;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-index-competition{
+  position:relative;
+  z-index:1;
+  box-sizing:border-box;
   display:flex;
   flex-direction:column;
-  align-items:stretch;
-  justify-content:center;
-  gap:5px;
-  min-width:0;
-  width:100%;
-  overflow:hidden;
-  padding:0!important;
-}
-.qg-match-card.is-cup .qg-card-head .qg-cup-header-fixture .qg-card-team{
-  display:flex;
   align-items:center;
+  flex:0 0 31px;
+  width:31px;
+  min-width:31px;
+  max-width:31px;
+  overflow:visible;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-index-competition>.match-competition-badge{
+  position:relative;
+  display:inline-grid;
+  flex:0 0 23px;
+  width:23px;
+  min-width:23px;
+  height:23px;
+  margin:0;
+}
+.qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture{
+  box-sizing:border-box;
+  min-width:0!important;
+  width:100%;
+  padding:0 0 0 9px!important;
+  overflow:hidden!important;
+}
+.qg-match-card.is-cup .qg-card-head .qg-cup-header-fixture>.qg-card-team{
+  display:grid;
+  grid-template-columns:25px minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:7px;
+  row-gap:0;
   min-width:0;
-  gap:5px;
+  min-height:27px;
   width:100%;
 }
-.qg-match-card.is-cup .qg-cup-header-team-name{
-  display:block;
-  flex:1 1 0;
+.qg-match-card.is-cup .qg-card-head .qg-cup-header-fixture .team-crest{
+  position:relative;
+  grid-column:1;
+  justify-self:start;
+  flex:none;
+  width:23px;
+  height:23px;
+  min-width:23px;
+  max-width:23px;
+  margin:0;
+  overflow:hidden;
+}
+.qg-match-card.is-cup .qg-card-head .qg-cup-header-fixture .qg-card-team>span:not(.team-crest):not(.team-position){
+  grid-column:2;
   min-width:0;
-  font-size:.68rem;
+  width:auto;
+  font-size:inherit;
   font-weight:850;
-  line-height:1.25;
-  white-space:normal!important;
-  overflow-wrap:anywhere;
+  line-height:1.2!important;
+  overflow-wrap:anywhere!important;
   word-break:normal;
+}
+.qg-match-card.is-cup .qg-card-head .qg-cup-header-fixture .qg-card-team>.qg-head-score{
+  grid-column:3;
 }
 .qg-match-card.is-cup .qg-goal-team{
   display:flex;
@@ -10769,8 +10807,15 @@ html[data-theme="dark"] #walletDialog .wallet-history-group-head .plus{color:#83
   overflow-wrap:anywhere;
 }
 @media(max-width:430px){
-  .qg-match-card.is-cup .qg-cup-header-team-name{
-    font-size:.63rem;
+  .qg-match-card.is-cup .qg-card-head{
+    column-gap:7px!important;
+  }
+  .qg-match-card.is-cup .qg-card-head>.qg-cup-header-fixture{
+    padding-left:7px!important;
+  }
+  .qg-match-card.is-cup .qg-card-head .qg-cup-header-fixture>.qg-card-team{
+    grid-template-columns:23px minmax(0,1fr) auto;
+    column-gap:5px;
   }
   .qg-match-card.is-cup .qg-goal-team .team-crest{
     flex-basis:23px;
