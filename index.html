@@ -19,7 +19,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.svg" />
   <link rel="icon" href="icon-192.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=222" />
+  <link rel="stylesheet" href="styles.css?v=223" />
   <title>Nuestra Quiniela</title>
 </head>
 <body>
@@ -372,7 +372,7 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js?v=237"></script>
+  <script type="module" src="app.js?v=238"></script>
   <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
 import {renderJourneyArchive,renderHistoryBrowser} from "./journey-archive.js?v=2";
@@ -454,7 +454,8 @@ function crest(name,url=""){
   return `<span class="team-crest xs fallback-only" title="${label}"><span class="crest-fallback">${esc(initials(name))}</span></span>`;
 }
 function pos(n){return Number.isInteger(Number(n))&&Number(n)>0?`<span class="team-position compact">${Number(n)}.º</span>`:""}
-function teamHtml(name,url,p){return `${crest(name,url)}${pos(p)}<span>${esc(stripTeam(name))}</span>`}
+function teamHtml(name,url,p,m=null){return `${crest(name,url)}${pos(qgPositionForMatch(m,p))}<span>${esc(stripTeam(name))}</span>`}
+function qgPositionForMatch(m,position){return qgIsCupCompetition(m)?null:position;}
 function formatKickoff(v){
   if(!v)return "Horario pendiente";
   return new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",weekday:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(v)).replace(".","");
@@ -1084,9 +1085,21 @@ function qgIsCupCompetition(comp){
   return Number(comp?.id||comp?.competition_id)===3951||
     /copa del rey/i.test(String(comp?.name||comp?.competition_name||""));
 }
+function qgCupRoundLabel(m){
+  if(!qgIsCupCompetition(m))return "";
+  const time=m?.kickoff?new Date(m.kickoff).getTime():NaN;
+  // 2.ª eliminatoria de Copa del Rey: 1-3 de diciembre de 2026 (RFEF).
+  if(Number.isFinite(time)&&time>=Date.UTC(2026,11,1)&&time<Date.UTC(2026,11,4))
+    return "2.ª eliminatoria";
+  return "Eliminatoria";
+}
+function qgCupRoundBadgeHtml(m){
+  const round=qgCupRoundLabel(m);
+  return round?'<span class="cup-round-chip" title="Fase de la Copa del Rey">'+esc(round)+'</span>':"";
+}
 function qgCupFixturesHtml(comp,j){
   const cup=msFor(j.id).filter(m=>Number(m.competition_id)===Number(comp.id));
-  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey</h3><p>La Copa del Rey no se ordena por puntos ni posiciones. Aquí se muestran los encuentros eliminatorios incluidos en esta jornada.</p></div><div class="cup-fixture-list">${cup.map(m=>{
+  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey · ${esc(qgCupRoundLabel(cup[0]))}</h3><p>La Copa del Rey no se ordena por puntos ni posiciones. Aquí se muestran los encuentros eliminatorios incluidos en esta jornada.</p></div><div class="cup-fixture-list">${cup.map(m=>{
     const official=m.home_score!=null&&m.away_score!=null;
     const live=m.live_status==="inprogress"||m.live_status==="finished";
     const known=official||(live&&m.live_home_score!=null&&m.live_away_score!=null);
@@ -1605,7 +1618,7 @@ function renderPlay(){
       : "";
     const homeHeader=hs.cls==="pending"?`<strong class="qg-head-score pending">${esc(hs.home)}</strong>`:"";
     const awayHeader=hs.cls==="pending"?`<strong class="qg-head-score pending">${esc(hs.away)}</strong>`:"";
-    return `<article class="qg-match-card ${show?"":"hidden"} result-state-${playerState}${jointImpossible?" qg-joint-impossible":""}${twoImpossible?" qg-two-column-impossible":""}${twoPossibleMiss?" qg-two-column-possible-miss":""}"><div class="qg-card-head ${hs.cls==="live"||hs.cls==="official"||hs.cls==="exception"?"has-live-score":""}"><div class="qg-index-competition"><span class="match-index">${String(m.number).padStart(2,"0")}</span>${qgMatchCompetitionBadgeHtml(m)}${qgExceptionBadgeHtml(m)}</div><div class="qg-card-fixture"><div class="qg-card-team">${teamHtml(m.home,m.home_logo_url,m.home_position)}${homeHeader}</div><div class="qg-card-team">${teamHtml(m.away,m.away_logo_url,m.away_position)}${awayHeader}</div></div>${scoreHeader}${tvHtml(m)}<span class="qg-card-kickoff">◷ ${esc(formatKickoff(m.kickoff))}</span></div><div class="qg-goal-rows"><div class="qg-goal-row"><div class="qg-goal-team">${teamHtml(m.home,m.home_logo_url,m.home_position)}</div><div class="qg-goals">${goalButtons(m.number,"home",cur.home_goals,locked)}</div></div><div class="qg-goal-row"><div class="qg-goal-team">${teamHtml(m.away,m.away_logo_url,m.away_position)}</div><div class="qg-goals">${goalButtons(m.number,"away",cur.away_goals,locked)}</div></div></div><div class="qg-card-foot"><span class="qg-card-hint">M = 3 o más goles</span>${canEdit()&&(saved||cur.home_goals!=null||cur.away_goals!=null)?`<button type="button" class="qg-clear clear-pick-btn" data-qg-clear="${m.number}" aria-label="Borrar selección del partido ${m.number}">Borrar selección</button>`:""}</div>${!two&&showOpponent&&saved&&opp?`<div class="qg-opponent-pick"><span>${esc(opp.display_name)}</span><strong>${esc(pickText(pick(opp.user_id,m.number)))}</strong></div>`:""}${twoStatusHtml}${jointLine}${result}${scorers}</article>`;
+    return `<article class="qg-match-card ${show?"":"hidden"} result-state-${playerState}${jointImpossible?" qg-joint-impossible":""}${twoImpossible?" qg-two-column-impossible":""}${twoPossibleMiss?" qg-two-column-possible-miss":""}"><div class="qg-card-head ${hs.cls==="live"||hs.cls==="official"||hs.cls==="exception"?"has-live-score":""}"><div class="qg-index-competition"><span class="match-index">${String(m.number).padStart(2,"0")}</span>${qgMatchCompetitionBadgeHtml(m)}${qgCupRoundBadgeHtml(m)}${qgExceptionBadgeHtml(m)}</div><div class="qg-card-fixture"><div class="qg-card-team">${teamHtml(m.home,m.home_logo_url,m.home_position,m)}${homeHeader}</div><div class="qg-card-team">${teamHtml(m.away,m.away_logo_url,m.away_position,m)}${awayHeader}</div></div>${scoreHeader}${tvHtml(m)}<span class="qg-card-kickoff">◷ ${esc(formatKickoff(m.kickoff))}</span></div><div class="qg-goal-rows"><div class="qg-goal-row"><div class="qg-goal-team">${teamHtml(m.home,m.home_logo_url,m.home_position,m)}</div><div class="qg-goals">${goalButtons(m.number,"home",cur.home_goals,locked)}</div></div><div class="qg-goal-row"><div class="qg-goal-team">${teamHtml(m.away,m.away_logo_url,m.away_position,m)}</div><div class="qg-goals">${goalButtons(m.number,"away",cur.away_goals,locked)}</div></div></div><div class="qg-card-foot"><span class="qg-card-hint">M = 3 o más goles</span>${canEdit()&&(saved||cur.home_goals!=null||cur.away_goals!=null)?`<button type="button" class="qg-clear clear-pick-btn" data-qg-clear="${m.number}" aria-label="Borrar selección del partido ${m.number}">Borrar selección</button>`:""}</div>${!two&&showOpponent&&saved&&opp?`<div class="qg-opponent-pick"><span>${esc(opp.display_name)}</span><strong>${esc(pickText(pick(opp.user_id,m.number)))}</strong></div>`:""}${twoStatusHtml}${jointLine}${result}${scorers}</article>`;
   }).join("");
   $$(".qg-goal").forEach(b=>b.addEventListener("click",()=>saveGoal(Number(b.dataset.qgMatch),b.dataset.qgSide,b.dataset.qgGoal)));
   $$("[data-qg-clear]").forEach(b=>b.addEventListener("click",()=>deletePick(Number(b.dataset.qgClear))));
@@ -1758,7 +1771,7 @@ function renderJoint(){
   const p1=member(1),p2=member(2),locked=!canEdit();
   el.innerHTML=matches.map(m=>{
     const a=p1?pick(p1.user_id,m.number):null,b=p2?pick(p2.user_id,m.number):null,man=jointOverride(m.number),auto=autoJoint(m.number),autoKind=auto?.kind||"Pendiente",sel=currentJointDraft(m.number);
-    return `<article class="qg-joint-card"><div class="qg-card-head"><div class="qg-index-competition"><span class="match-index">${String(m.number).padStart(2,"0")}</span>${qgMatchCompetitionBadgeHtml(m)}${qgExceptionBadgeHtml(m)}</div><div class="qg-card-fixture"><div class="qg-card-team">${teamHtml(m.home,m.home_logo_url,m.home_position)}</div><div class="qg-card-team">${teamHtml(m.away,m.away_logo_url,m.away_position)}</div></div><span class="qg-mode ${man?"manual":""}">${man?"Manual":"Automática"}</span></div><div class="qg-joint-rows"><div class="qg-joint-row player-one"><div class="qg-joint-name"><i></i><span>${esc(p1?.display_name||"Salva")}</span></div><strong class="qg-score-pill">${esc(pickText(a))}</strong></div><div class="qg-joint-row player-two"><div class="qg-joint-name"><i></i><span>${esc(p2?.display_name||"Ferran")}</span></div><strong class="qg-score-pill">${esc(pickText(b))}</strong></div><div class="qg-joint-row joint"><div class="qg-joint-name"><i></i><span>Conjunta</span></div><div class="qg-joint-edit">${jointEditor(m.number,sel,locked)}<small>${man?"Marcador conjunto fijado manualmente":autoKind==="Recomendado"?"Recomendado a partir de vuestros dos marcadores":autoKind==="Provisional"?"Falta el pronóstico del otro":autoKind}</small>${man&&canEdit()?`<button type="button" class="qg-joint-reset" data-qg-reset="${m.number}">↺ Automática</button>`:""}</div></div></div></article>`;
+    return `<article class="qg-joint-card"><div class="qg-card-head"><div class="qg-index-competition"><span class="match-index">${String(m.number).padStart(2,"0")}</span>${qgMatchCompetitionBadgeHtml(m)}${qgExceptionBadgeHtml(m)}</div><div class="qg-card-fixture"><div class="qg-card-team">${teamHtml(m.home,m.home_logo_url,m.home_position,m)}</div><div class="qg-card-team">${teamHtml(m.away,m.away_logo_url,m.away_position,m)}</div></div><span class="qg-mode ${man?"manual":""}">${man?"Manual":"Automática"}</span></div><div class="qg-joint-rows"><div class="qg-joint-row player-one"><div class="qg-joint-name"><i></i><span>${esc(p1?.display_name||"Salva")}</span></div><strong class="qg-score-pill">${esc(pickText(a))}</strong></div><div class="qg-joint-row player-two"><div class="qg-joint-name"><i></i><span>${esc(p2?.display_name||"Ferran")}</span></div><strong class="qg-score-pill">${esc(pickText(b))}</strong></div><div class="qg-joint-row joint"><div class="qg-joint-name"><i></i><span>Conjunta</span></div><div class="qg-joint-edit">${jointEditor(m.number,sel,locked)}<small>${man?"Marcador conjunto fijado manualmente":autoKind==="Recomendado"?"Recomendado a partir de vuestros dos marcadores":autoKind==="Provisional"?"Falta el pronóstico del otro":autoKind}</small>${man&&canEdit()?`<button type="button" class="qg-joint-reset" data-qg-reset="${m.number}">↺ Automática</button>`:""}</div></div></div></article>`;
   }).join("");
   $$("[data-qg-joint-goal]").forEach(b=>b.addEventListener("click",()=>saveJointGoal(Number(b.dataset.qgJointMatch),b.dataset.qgJointSide,b.dataset.qgJointGoal)));
   $$("[data-qg-reset]").forEach(b=>b.addEventListener("click",()=>resetJoint(Number(b.dataset.qgReset))));
@@ -1769,7 +1782,7 @@ function renderCompare(){
   el.innerHTML=matches.map(m=>{
     const r=projected(m);
     const twoProgress=two?qgTwoColumnPresentation(m,true,m.journey_id):null;
-    return `<article class="qg-compare-card ${twoProgress?"qg-two-status-"+twoProgress.state:""}${twoProgress?.possibleMiss?" qg-two-column-possible-miss":""}"><div class="qg-card-head"><div class="qg-index-competition"><span class="match-index">${String(m.number).padStart(2,"0")}</span>${qgMatchCompetitionBadgeHtml(m)}${qgExceptionBadgeHtml(m)}</div><div class="qg-card-fixture"><div class="qg-card-team">${teamHtml(m.home,m.home_logo_url,m.home_position)}</div><div class="qg-card-team">${teamHtml(m.away,m.away_logo_url,m.away_position)}</div></div>${tvHtml(m)}<span class="qg-card-kickoff">◷ ${esc(formatKickoff(m.kickoff))}</span></div><div class="qg-compare-grid"><div class="qg-compare-box player-one ${twoProgress?"state-"+twoProgress.a:""}"><span>${esc(p1?.display_name||"Salva")}</span><strong>${esc(p1?pickText(pick(p1.user_id,m.number)):"—")}</strong>${twoProgress?`<small>${esc(qgProgressLabel(twoProgress.a))}</small>`:""}</div><div class="qg-compare-box player-two ${twoProgress?"state-"+twoProgress.b:""}"><span>${esc(p2?.display_name||"Ferran")}</span><strong>${esc(p2?pickText(pick(p2.user_id,m.number)):"—")}</strong>${twoProgress?`<small>${esc(qgProgressLabel(twoProgress.b))}</small>`:""}</div>${two?"":`<div class="qg-compare-box joint"><span>Conjunta</span><strong>${esc(jointText(m.number))}</strong></div>`}</div><div class="qg-compare-result"><span>${resolved(m)?(qgOfficialConflict(m)?"Corregido por SELAE":"Resultado final"):qgExceptionStatus(m)?qgExceptionLabel(m)+" · pendiente SELAE":qgSportsFinal(m)?"Resultado final":r!=="—"?"En directo":"Resultado pendiente"}</span><strong>${esc(r)}</strong></div></article>`;
+    return `<article class="qg-compare-card ${twoProgress?"qg-two-status-"+twoProgress.state:""}${twoProgress?.possibleMiss?" qg-two-column-possible-miss":""}"><div class="qg-card-head"><div class="qg-index-competition"><span class="match-index">${String(m.number).padStart(2,"0")}</span>${qgMatchCompetitionBadgeHtml(m)}${qgExceptionBadgeHtml(m)}</div><div class="qg-card-fixture"><div class="qg-card-team">${teamHtml(m.home,m.home_logo_url,m.home_position,m)}</div><div class="qg-card-team">${teamHtml(m.away,m.away_logo_url,m.away_position,m)}</div></div>${tvHtml(m)}<span class="qg-card-kickoff">◷ ${esc(formatKickoff(m.kickoff))}</span></div><div class="qg-compare-grid"><div class="qg-compare-box player-one ${twoProgress?"state-"+twoProgress.a:""}"><span>${esc(p1?.display_name||"Salva")}</span><strong>${esc(p1?pickText(pick(p1.user_id,m.number)):"—")}</strong>${twoProgress?`<small>${esc(qgProgressLabel(twoProgress.a))}</small>`:""}</div><div class="qg-compare-box player-two ${twoProgress?"state-"+twoProgress.b:""}"><span>${esc(p2?.display_name||"Ferran")}</span><strong>${esc(p2?pickText(pick(p2.user_id,m.number)):"—")}</strong>${twoProgress?`<small>${esc(qgProgressLabel(twoProgress.b))}</small>`:""}</div>${two?"":`<div class="qg-compare-box joint"><span>Conjunta</span><strong>${esc(jointText(m.number))}</strong></div>`}</div><div class="qg-compare-result"><span>${resolved(m)?(qgOfficialConflict(m)?"Corregido por SELAE":"Resultado final"):qgExceptionStatus(m)?qgExceptionLabel(m)+" · pendiente SELAE":qgSportsFinal(m)?"Resultado final":r!=="—"?"En directo":"Resultado pendiente"}</span><strong>${esc(r)}</strong></div></article>`;
   }).join("");
 }
 function stat(uid){
@@ -1790,7 +1803,7 @@ function renderStats(){
 }
 function qgHistoryFixtureHtml(m){
   const row=(name,logo,position,side)=>`<span class="qg-history-team ${side}">${crest(name,logo)}<span class="qg-history-team-pos">${Number(position)>0?Number(position)+".º":""}</span><span class="qg-history-team-name">${esc(stripTeam(name))}</span></span>`;
-  return `<div class="qg-history-fixture-grid">${row(m.home,m.home_logo_url,m.home_position,"home")}${row(m.away,m.away_logo_url,m.away_position,"away")}</div>`;
+  return `<div class="qg-history-fixture-grid">${row(m.home,m.home_logo_url,qgPositionForMatch(m,m.home_position),"home")}${row(m.away,m.away_logo_url,qgPositionForMatch(m,m.away_position),"away")}</div>`;
 }
 function qgHistoryMatchState(m,jid){
   if(qgShowingTwoColumns(journeys.find(j=>Number(j.id)===Number(jid))))
