@@ -372,7 +372,7 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js?v=238"></script>
+  <script type="module" src="app.js?v=239"></script>
   <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
 import {renderJourneyArchive,renderHistoryBrowser} from "./journey-archive.js?v=2";
@@ -455,7 +455,14 @@ function crest(name,url=""){
 }
 function pos(n){return Number.isInteger(Number(n))&&Number(n)>0?`<span class="team-position compact">${Number(n)}.º</span>`:""}
 function teamHtml(name,url,p,m=null){return `${crest(name,url)}${pos(qgPositionForMatch(m,p))}<span>${esc(stripTeam(name))}</span>`}
-function qgPositionForMatch(m,position){return qgIsCupCompetition(m)?null:position;}
+// Misma fecha de implantación que La Quiniela. No alterar jornadas previas.
+const QG_COPA_VISUAL_DESDE="2026-12-01";
+function qgCopaFutureRulesEnabled(m){
+  if(!qgIsCupCompetition(m))return false;
+  const j=journeys.find(x=>Number(x.id)===Number(m?.journey_id));
+  return Boolean(j&&String(j.draw_date||"").slice(0,10)>=QG_COPA_VISUAL_DESDE);
+}
+function qgPositionForMatch(m,position){return qgCopaFutureRulesEnabled(m)?null:position;}
 function formatKickoff(v){
   if(!v)return "Horario pendiente";
   return new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",weekday:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(v)).replace(".","");
@@ -1086,7 +1093,7 @@ function qgIsCupCompetition(comp){
     /copa del rey/i.test(String(comp?.name||comp?.competition_name||""));
 }
 function qgCupRoundLabel(m){
-  if(!qgIsCupCompetition(m))return "";
+  if(!qgCopaFutureRulesEnabled(m))return "";
   const time=m?.kickoff?new Date(m.kickoff).getTime():NaN;
   // 2.ª eliminatoria de Copa del Rey: 1-3 de diciembre de 2026 (RFEF).
   if(Number.isFinite(time)&&time>=Date.UTC(2026,11,1)&&time<Date.UTC(2026,11,4))
@@ -1099,7 +1106,8 @@ function qgCupRoundBadgeHtml(m){
 }
 function qgCupFixturesHtml(comp,j){
   const cup=msFor(j.id).filter(m=>Number(m.competition_id)===Number(comp.id));
-  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey · ${esc(qgCupRoundLabel(cup[0]))}</h3><p>La Copa del Rey no se ordena por puntos ni posiciones. Aquí se muestran los encuentros eliminatorios incluidos en esta jornada.</p></div><div class="cup-fixture-list">${cup.map(m=>{
+  const label=qgCupRoundLabel(cup[0]);
+  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey${label?" · "+esc(label):""}</h3><p>La Copa del Rey no se ordena por puntos ni posiciones. Aquí se muestran los encuentros eliminatorios incluidos en esta jornada.</p></div><div class="cup-fixture-list">${cup.map(m=>{
     const official=m.home_score!=null&&m.away_score!=null;
     const live=m.live_status==="inprogress"||m.live_status==="finished";
     const known=official||(live&&m.live_home_score!=null&&m.live_away_score!=null);
