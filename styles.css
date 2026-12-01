@@ -10669,7 +10669,31 @@ html[data-theme="dark"] #walletDialog .wallet-history-group-head .plus{color:#83
    de clasificación. La fase ocupa una fila distinta a los escudos. */
 .history-fixture-team.no-position,
 .qg-history-team.no-position{
-  grid-template-columns:23px minmax(0,1fr);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:28px;
+}
+.history-fixture-team.no-position .team-crest,
+.qg-history-team.no-position .team-crest{
+  position:relative;
+  flex:0 0 25px;
+  width:25px;
+  height:25px;
+  min-width:25px;
+  max-width:25px;
+  margin:0;
+  overflow:hidden;
+}
+.history-fixture-team.no-position .team-crest img,
+.qg-history-team.no-position .team-crest img{
+  object-fit:contain;
+  object-position:center;
+}
+.history-fixture-team.no-position .history-team-name,
+.qg-history-team.no-position .qg-history-team-name{
+  min-width:0;
+  flex:1 1 0;
 }
 .history-detail-match > .cup-round-row,
 .qg-history-match > .cup-round-row{

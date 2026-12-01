@@ -19,7 +19,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.svg" />
   <link rel="icon" href="icon-192.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=225" />
+  <link rel="stylesheet" href="styles.css?v=226" />
   <title>Nuestra Quiniela</title>
 </head>
 <body>
@@ -372,10 +372,11 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="config.js"></script>
-  <script type="module" src="app.js?v=241"></script>
+  <script type="module" src="app.js?v=242"></script>
   <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
 import {renderJourneyArchive,renderHistoryBrowser} from "./journey-archive.js?v=2";
+import {loadTeamLogoCatalog,teamLogoSources} from "./team-logos.js?v=1";
 
 const cfg=window.QUINIELA_CONFIG||{};
 const $=s=>document.querySelector(s);
@@ -445,9 +446,10 @@ function competitionLogoFallback(raw=""){
   return m?`${cfg.SUPABASE_URL}/functions/v1/logo-proxy?kind=tournament&id=${m[1]}`:raw;
 }
 function crest(name,url=""){
-  const keyName=norm(name),direct=logoUrl(url),fallback=logoFallbackUrl(url),flag=FLAGS[keyName],flagImage=FLAG_IMAGES[keyName],label=esc(stripTeam(name));
+  const sources=teamLogoSources(name,url,cfg.SUPABASE_URL);
+  const keyName=norm(name),direct=sources[0]||"",fallbacks=sources.slice(1).join("|"),flag=FLAGS[keyName],flagImage=FLAG_IMAGES[keyName],label=esc(stripTeam(name));
   if(direct){
-    return `<span class="team-crest xs" title="${label}"><span class="crest-fallback">${esc(initials(name))}</span><img class="team-crest-img high-quality" src="${esc(direct)}" data-logo-fallback="${esc(fallback)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'" onerror="const f=this.dataset.logoFallback;if(f&&this.src!==f){this.src=f}else this.remove()"></span>`;
+    return `<span class="team-crest xs" title="${label}"><span class="crest-fallback">${esc(initials(name))}</span><img class="team-crest-img high-quality" src="${esc(direct)}" data-logo-fallbacks="${esc(fallbacks)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'" onerror="const f=(this.dataset.logoFallbacks||'').split('|').filter(Boolean);if(f.length){this.dataset.logoFallbacks=f.slice(1).join('|');this.src=f[0]}else this.remove()"></span>`;
   }
   if(flagImage)return `<span class="team-crest xs flag-crest qg-flag-image" title="${label}"><img src="${esc(flagImage)}" alt="${label}" loading="lazy" referrerpolicy="no-referrer"></span>`;
   if(flag)return `<span class="team-crest xs flag-crest" title="${label}">${flag}</span>`;
@@ -2097,6 +2099,7 @@ async function qgEnsureDataReady(){
 async function init(){
   if(!cfg.SUPABASE_URL||!cfg.SUPABASE_PUBLISHABLE_KEY)return;
   sb=createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  void loadTeamLogoCatalog(sb).then(()=>{if(qgDataReady&&activeGame==="quinigol")renderAll()});
 
   let shared=null;
   try{

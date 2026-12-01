@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
 import {renderJourneyArchive,renderHistoryBrowser} from "./journey-archive.js?v=1";
+import {loadTeamLogoCatalog,teamLogoSources} from "./team-logos.js?v=1";
 
 const cfg = window.QUINIELA_CONFIG || {};
 const configured =
@@ -127,10 +128,11 @@ function teamCrestHtml(name,size="",logoUrl=""){
   const key=normalizeTeamName(name);
   const label=escapeHtml(String(name).replace(/\s*\([MF]\)\s*$/i,""));
   const initials=escapeHtml(teamInitials(name));
-  const direct=logoStorageUrl(logoUrl);
-  const fallback=logoProxyUrl(logoUrl);
+  const sources=teamLogoSources(name,logoUrl,cfg.SUPABASE_URL);
+  const direct=sources[0]||"";
+  const fallbacks=sources.slice(1).join("|");
   if(direct){
-    return `<span class="team-crest ${size}" title="${label}"><span class="crest-fallback">${initials}</span><img class="team-crest-img high-quality" src="${escapeHtml(direct)}" data-logo-fallback="${escapeHtml(fallback)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'" onerror="const f=this.dataset.logoFallback;if(f&&this.src!==f){this.src=f}else this.remove()"></span>`;
+    return `<span class="team-crest ${size}" title="${label}"><span class="crest-fallback">${initials}</span><img class="team-crest-img high-quality" src="${escapeHtml(direct)}" data-logo-fallbacks="${escapeHtml(fallbacks)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'" onerror="const f=(this.dataset.logoFallbacks||'').split('|').filter(Boolean);if(f.length){this.dataset.logoFallbacks=f.slice(1).join('|');this.src=f[0]}else this.remove()"></span>`;
   }
   const flag=TEAM_FLAGS[key];
   if(flag) return `<span class="team-crest ${size} flag-crest" title="${label}">${flag}</span>`;
@@ -2274,6 +2276,8 @@ async function enterApp(bootstrap=null){
 
   selectActiveJourney();
   renderAll();
+  // Fuente verificada para jornadas antiguas y futuras sin cambiar apuestas.
+  void loadTeamLogoCatalog(sb).then(()=>{if(journey)renderAll()});
   await syncRealtimeAuth();
   subscribeRealtime();
   startCrossDeviceSync();
