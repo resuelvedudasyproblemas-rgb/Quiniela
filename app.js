@@ -147,20 +147,26 @@ function teamPositionHtml(position,compact=false){
 function teamInlineHtml(name,logoUrl="",position=null){
   return `<span class="team-inline">${teamCrestHtml(name,"sm",logoUrl)}${teamPositionHtml(position,true)}<span>${escapeHtml(displayTeamName(name))}</span></span>`;
 }
+
+function positionForMatch(m,position){
+  // La Copa del Rey es eliminatoria: ningún puesto de liga es
+  // una clasificación válida de esta competición.
+  return isCupCompetition(m)?null:position;
+}
 function fixtureMiniHtml(m){
-  return `<span class="fixture-mini"><span class="fixture-mini-team">${teamCrestHtml(m.home,"xs",m.home_logo_url)}${teamPositionHtml(m.home_position,true)}<span>${escapeHtml(displayTeamName(m.home))}</span></span><span class="fixture-mini-sep">–</span><span class="fixture-mini-team">${teamCrestHtml(m.away,"xs",m.away_logo_url)}${teamPositionHtml(m.away_position,true)}<span>${escapeHtml(displayTeamName(m.away))}</span></span></span>${matchExceptionBadgeHtml(m)}`;
+  return `<span class="fixture-mini"><span class="fixture-mini-team">${teamCrestHtml(m.home,"xs",m.home_logo_url)}${teamPositionHtml(positionForMatch(m,m.home_position),true)}<span>${escapeHtml(displayTeamName(m.home))}</span></span><span class="fixture-mini-sep">–</span><span class="fixture-mini-team">${teamCrestHtml(m.away,"xs",m.away_logo_url)}${teamPositionHtml(positionForMatch(m,m.away_position),true)}<span>${escapeHtml(displayTeamName(m.away))}</span></span></span>${matchExceptionBadgeHtml(m)}`;
 }
 function compareFixtureHtml(m){
   return `<div class="compare-fixture-row">
     <span class="compare-team compare-team-home">
       ${teamCrestHtml(m.home,"xs",m.home_logo_url)}
-      ${teamPositionHtml(m.home_position,true)}
+      ${teamPositionHtml(positionForMatch(m,m.home_position),true)}
       <span class="compare-team-name">${escapeHtml(displayTeamName(m.home))}</span>
     </span>
     <span class="compare-fixture-sep">–</span>
     <span class="compare-team compare-team-away">
       <span class="compare-team-name">${escapeHtml(displayTeamName(m.away))}</span>
-      ${teamPositionHtml(m.away_position,true)}
+      ${teamPositionHtml(positionForMatch(m,m.away_position),true)}
       ${teamCrestHtml(m.away,"xs",m.away_logo_url)}
     </span>
   </div>`;
@@ -1916,7 +1922,7 @@ function openMatchDetail(n,jid=journey?.id){
   const j=journeys.find(x=>x.id===jid),m=allMatches.find(x=>x.journey_id===jid&&x.number===n);if(!j||!m)return;
   const p1=memberBySlot(1),p2=memberBySlot(2),a=p1?displayPickForJourney(p1.user_id,jid,n):"—",b=p2?displayPickForJourney(p2.user_id,jid,n):"—",actual=calculatedResultForMatch(m),resolved=matchCalculated(m),official=matchResolved(m);
   $("#matchDetailTitle").textContent=`J${j.number} · Partido ${n}`;
-  $("#matchDetailContent").innerHTML=`<div class="match-detail-fixture"><div>${teamCrestHtml(m.home,"",m.home_logo_url)}<strong>${escapeHtml(displayTeamName(m.home))}</strong>${teamPositionHtml(m.home_position)}</div><div class="match-detail-score">${resolved?`<small>${m.resolution_method==="draw"?"SORTEO SELAE":"FINAL"}</small><strong>${m.resolution_method==="draw"?escapeHtml(actual):m.home_score!=null&&m.away_score!=null?`${m.home_score}–${m.away_score}`:m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:escapeHtml(actual.replace("-","–"))}</strong>`:matchExceptionStatus(m)?`<small>${escapeHtml(matchExceptionLabel(m).toUpperCase())}</small><strong>${m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:"–"}</strong>`:"<strong>VS</strong>"}</div><div>${teamCrestHtml(m.away,"",m.away_logo_url)}<strong>${escapeHtml(displayTeamName(m.away))}</strong>${teamPositionHtml(m.away_position)}</div></div><div class="match-detail-meta"><span>◷ ${escapeHtml(formatKickoff(m.kickoff))}</span>${resolved&&n<=14?`<span>Signo: <b>${escapeHtml(actual)}</b></span>`:""}</div><div class="match-detail-picks ${n===15?"pleno-detail-picks":""}"><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(a,m):""}"><span>${escapeHtml(p1?.display_name||"Jugador 1")}</span><strong>${a}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(a,m)):resolved&&a!=="—"?(a===actual?"Acierto":"Fallo"):""}</small></div><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(b,m):""}"><span>${escapeHtml(p2?.display_name||"Jugador 2")}</span><strong>${b}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(b,m)):resolved&&b!=="—"?(b===actual?"Acierto":"Fallo"):""}</small></div>${n===15?`<div class="pleno-detail-shared state-${plenoSharedPresentation(m,jid).status}"><span>Pleno conjunto · apuesta única</span><strong>${escapeHtml(plenoSharedPresentation(m,jid).value)}</strong><small>${plenoPickVisualLabel(plenoSharedPresentation(m,jid).status)}</small></div>`:""}</div>${matchExceptionStatus(m)?matchExceptionNoticeHtml(m):resolved?"":tvBroadcastHtml(m)}${resolved?officialResolutionInfoHtml(m):""}`;
+  $("#matchDetailContent").innerHTML=`<div class="match-detail-fixture"><div>${teamCrestHtml(m.home,"",m.home_logo_url)}<strong>${escapeHtml(displayTeamName(m.home))}</strong>${teamPositionHtml(positionForMatch(m,m.home_position))}</div><div class="match-detail-score">${resolved?`<small>${m.resolution_method==="draw"?"SORTEO SELAE":"FINAL"}</small><strong>${m.resolution_method==="draw"?escapeHtml(actual):m.home_score!=null&&m.away_score!=null?`${m.home_score}–${m.away_score}`:m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:escapeHtml(actual.replace("-","–"))}</strong>`:matchExceptionStatus(m)?`<small>${escapeHtml(matchExceptionLabel(m).toUpperCase())}</small><strong>${m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}–${m.live_away_score}`:"–"}</strong>`:"<strong>VS</strong>"}</div><div>${teamCrestHtml(m.away,"",m.away_logo_url)}<strong>${escapeHtml(displayTeamName(m.away))}</strong>${teamPositionHtml(positionForMatch(m,m.away_position))}</div></div><div class="match-detail-meta"><span>◷ ${escapeHtml(formatKickoff(m.kickoff))}</span>${resolved&&n<=14?`<span>Signo: <b>${escapeHtml(actual)}</b></span>`:""}</div><div class="match-detail-picks ${n===15?"pleno-detail-picks":""}"><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(a,m):""}"><span>${escapeHtml(p1?.display_name||"Jugador 1")}</span><strong>${a}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(a,m)):resolved&&a!=="—"?(a===actual?"Acierto":"Fallo"):""}</small></div><div class="${n===15?"pleno-detail-player state-"+plenoPickVisualState(b,m):""}"><span>${escapeHtml(p2?.display_name||"Jugador 2")}</span><strong>${b}</strong><small>${n===15?plenoPickVisualLabel(plenoPickVisualState(b,m)):resolved&&b!=="—"?(b===actual?"Acierto":"Fallo"):""}</small></div>${n===15?`<div class="pleno-detail-shared state-${plenoSharedPresentation(m,jid).status}"><span>Pleno conjunto · apuesta única</span><strong>${escapeHtml(plenoSharedPresentation(m,jid).value)}</strong><small>${plenoPickVisualLabel(plenoSharedPresentation(m,jid).status)}</small></div>`:""}</div>${matchExceptionStatus(m)?matchExceptionNoticeHtml(m):resolved?"":tvBroadcastHtml(m)}${resolved?officialResolutionInfoHtml(m):""}`;
   $("#matchDetailDialog").showModal();
 }
 async function activateView(view){
@@ -2422,6 +2428,19 @@ function isCupCompetition(comp){
   return Number(comp?.id||comp?.competition_id)===3951 ||
     /copa del rey/i.test(String(comp?.name||comp?.competition_name||""));
 }
+function cupRoundLabel(m){
+  if(!isCupCompetition(m))return "";
+  const time=m?.kickoff?new Date(m.kickoff).getTime():NaN;
+  // RFEF: segunda eliminatoria del 1 al 3 de diciembre de 2026.
+  // Otras rondas: indicar solo que es eliminatoria hasta verificarlas.
+  if(Number.isFinite(time)&&time>=Date.UTC(2026,11,1)&&time<Date.UTC(2026,11,4))
+    return "2.ª eliminatoria";
+  return "Eliminatoria";
+}
+function cupRoundBadgeHtml(m){
+  const round=cupRoundLabel(m);
+  return round?'<span class="cup-round-chip" title="Fase de la Copa del Rey">'+escapeHtml(round)+'</span>':"";
+}
 function cupFixturesHtmlQ(comp,j){
   const cup=matchesForJourney(j.id).filter(m=>Number(m.competition_id)===Number(comp.id));
   const fixtures=cup.map(m=>{
@@ -2438,7 +2457,7 @@ function cupFixturesHtmlQ(comp,j){
       <div class="cup-fixture-teams"><div>${teamCrestHtml(m.home,"xs",m.home_logo_url)}<strong>${escapeHtml(m.home.replace(/\s*\([MF]\)$/i,""))}</strong></div>${result}<div>${teamCrestHtml(m.away,"xs",m.away_logo_url)}<strong>${escapeHtml(m.away.replace(/\s*\([MF]\)$/i,""))}</strong></div></div>
     </div>`;
   }).join("");
-  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey</h3><p>La Copa del Rey no tiene una clasificación por puntos: cada cruce decide qué equipo continúa. Aquí puedes consultar los partidos de esta jornada.</p></div><div class="cup-fixture-list">${fixtures||'<div class="standings-empty">Todavía no hay cruces disponibles.</div>'}</div></div>`;
+  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey · ${escapeHtml(cupRoundLabel(cup[0]))}</h3><p>La Copa del Rey no tiene una clasificación por puntos: cada cruce decide qué equipo continúa. Aquí puedes consultar los partidos de esta jornada.</p></div><div class="cup-fixture-list">${fixtures||'<div class="standings-empty">Todavía no hay cruces disponibles.</div>'}</div></div>`;
 }
 function matchCompetitionBadgeHtml(m){
   const name=String(m?.competition_name||"").trim();
@@ -2450,7 +2469,7 @@ function matchCompetitionBadgeHtml(m){
 }
 function historyFixtureHtml(m){
   const row=(name,logo,position,side)=>`<span class="history-fixture-team ${side}">${teamCrestHtml(name,"xs",logo)}<span class="history-team-pos">${Number(position)>0?Number(position)+".º":""}</span><span class="history-team-name">${escapeHtml(displayTeamName(name))}</span></span>`;
-  return `<span class="history-fixture-grid">${row(m.home,m.home_logo_url,m.home_position,"home")}${row(m.away,m.away_logo_url,m.away_position,"away")}</span>`;
+  return `<span class="history-fixture-grid">${row(m.home,m.home_logo_url,positionForMatch(m,m.home_position),"home")}${row(m.away,m.away_logo_url,positionForMatch(m,m.away_position),"away")}</span>`;
 }
 function journeyCompetitions(j=journey){
   if(!j) return [];
@@ -2751,8 +2770,8 @@ function renderMatches(){
     const myLabel=escapeHtml(myMember?.display_name||"Tú"),opponentLabel=escapeHtml(opponent?.display_name||"Compañero"),myInitial=escapeHtml((myMember?.display_name||"T").trim().charAt(0).toUpperCase()||"T"),opponentInitial=escapeHtml((opponent?.display_name||"C").trim().charAt(0).toUpperCase()||"C");
     const myOwnerClass=myMember?.slot===2?"player-two":"player-one",opponentOwnerClass=opponent?.slot===2?"player-two":"player-one";
     return `<article class="match-card ${highlightJointE8Card?"e8-active":""} ${matchCalculated(m)?"has-result":"pre-match"} ${mp?.pick?"has-pick":"no-pick"} result-state-${cardResultState}" data-resolved="${matchCalculated(m)}" data-live="${matchInProgress(m)}" data-e8="${isJointElige8(m.number,journey.id)}" data-outcome="${outcome}">
-      <div class="match-card-head"><div class="match-number-wrap"><span class="match-index">${String(m.number).padStart(2,"0")}</span><span class="match-label">PARTIDO</span>${matchCompetitionBadgeHtml(m)}${matchExceptionBadgeHtml(m)}</div><div class="match-head-actions"><div class="kickoff-stack"><span class="kickoff ${m.kickoff?"":"pending-time"}">◷ ${escapeHtml(formatKickoff(m.kickoff))}</span>${!matchCalculated(m)&&!matchExceptionStatus(m)&&m.kickoff?`<small class="match-countdown" data-countdown="${escapeHtml(m.kickoff)}">${escapeHtml(countdownText(m.kickoff))}</small>`:""}</div>${jointE8?'<span class="confirmed-joint-e8-badge">★ E8 conjunto</span>':""}</div></div>
-      <div class="fixture-teams"><div class="fixture-team home-team">${teamCrestHtml(m.home,"",m.home_logo_url)}<div><small class="team-meta">LOCAL ${teamPositionHtml(m.home_position)}</small><strong>${escapeHtml(displayTeamName(m.home))}</strong></div></div>${matchCalculated(m)?`<span class="fixture-score" aria-label="${m.resolution_method==="draw"?"Signo oficial de sorteo SELAE":"Resultado final"}"><small>${m.resolution_method==="draw"?"🎲 SORTEO":matchResolved(m)&& (m.home_score==null||m.away_score==null)?"SIGNO FINAL":"FINAL"}</small><strong>${m.resolution_method==="draw"?escapeHtml(resultSignForMatch(m)||"—"):matchResolved(m)&&(m.home_score==null||m.away_score==null)?escapeHtml(resultSignForMatch(m)||"—"):`${m.home_score??m.live_home_score??"–"}<b>–</b>${m.away_score??m.live_away_score??"–"}`}</strong></span>`:matchExceptionStatus(m)?`<span class="fixture-score exception-score"><small>${escapeHtml(matchExceptionLabel(m).toUpperCase())}</small><strong>${m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}<b>–</b>${m.live_away_score}`:"–"}</strong></span>`:`<span class="fixture-vs" aria-hidden="true">VS</span>`}<div class="fixture-team away-team">${teamCrestHtml(m.away,"",m.away_logo_url)}<div><small class="team-meta">VISITANTE ${teamPositionHtml(m.away_position)}</small><strong>${escapeHtml(displayTeamName(m.away))}</strong></div></div></div>
+      <div class="match-card-head"><div class="match-number-wrap"><span class="match-index">${String(m.number).padStart(2,"0")}</span><span class="match-label">PARTIDO</span>${matchCompetitionBadgeHtml(m)}${cupRoundBadgeHtml(m)}${matchExceptionBadgeHtml(m)}</div><div class="match-head-actions"><div class="kickoff-stack"><span class="kickoff ${m.kickoff?"":"pending-time"}">◷ ${escapeHtml(formatKickoff(m.kickoff))}</span>${!matchCalculated(m)&&!matchExceptionStatus(m)&&m.kickoff?`<small class="match-countdown" data-countdown="${escapeHtml(m.kickoff)}">${escapeHtml(countdownText(m.kickoff))}</small>`:""}</div>${jointE8?'<span class="confirmed-joint-e8-badge">★ E8 conjunto</span>':""}</div></div>
+      <div class="fixture-teams"><div class="fixture-team home-team">${teamCrestHtml(m.home,"",m.home_logo_url)}<div><small class="team-meta">LOCAL ${teamPositionHtml(positionForMatch(m,m.home_position))}</small><strong>${escapeHtml(displayTeamName(m.home))}</strong></div></div>${matchCalculated(m)?`<span class="fixture-score" aria-label="${m.resolution_method==="draw"?"Signo oficial de sorteo SELAE":"Resultado final"}"><small>${m.resolution_method==="draw"?"🎲 SORTEO":matchResolved(m)&& (m.home_score==null||m.away_score==null)?"SIGNO FINAL":"FINAL"}</small><strong>${m.resolution_method==="draw"?escapeHtml(resultSignForMatch(m)||"—"):matchResolved(m)&&(m.home_score==null||m.away_score==null)?escapeHtml(resultSignForMatch(m)||"—"):`${m.home_score??m.live_home_score??"–"}<b>–</b>${m.away_score??m.live_away_score??"–"}`}</strong></span>`:matchExceptionStatus(m)?`<span class="fixture-score exception-score"><small>${escapeHtml(matchExceptionLabel(m).toUpperCase())}</small><strong>${m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}<b>–</b>${m.live_away_score}`:"–"}</strong></span>`:`<span class="fixture-vs" aria-hidden="true">VS</span>`}<div class="fixture-team away-team">${teamCrestHtml(m.away,"",m.away_logo_url)}<div><small class="team-meta">VISITANTE ${teamPositionHtml(positionForMatch(m,m.away_position))}</small><strong>${escapeHtml(displayTeamName(m.away))}</strong></div></div></div>
       ${matchCalculated(m)||matchExceptionStatus(m)?"":tvBroadcastHtml(m)}
       <div class="pick-row">${["1","X","2"].map(v=>`<button class="pick ${mp?.pick===v?"selected":""}" data-match="${m.number}" data-pick="${v}" ${locked?"disabled":""}><span>${v}</span><small>${v==="1"?"Local":v==="X"?"Empate":"Visitante"}</small></button>`).join("")}</div>${mp?.pick?`<div class="pick-owner-track" aria-label="Pronósticos de los jugadores">${["1","X","2"].map(v=>`<div class="pick-owner-cell">${mp?.pick===v?`<span class="pick-owner-chip ${myOwnerClass}" title="${myLabel}" aria-label="${myLabel}">${myInitial}</span>`:""}${reveal&&oppPick?.pick===v?`<span class="pick-owner-chip ${opponentOwnerClass}" title="${opponentLabel}" aria-label="${opponentLabel}">${opponentInitial}</span>`:""}</div>`).join("")}</div>`:""}
       ${mp?.pick&&journeyCanEdit(journey)?`<div class="clear-pick-row"><button class="clear-pick-btn" data-clear-match="${m.number}" type="button">Borrar selección</button></div>`:""}
@@ -2776,7 +2795,7 @@ function renderPleno(){
   plenoCard.dataset.plenoState=showOpponent?sharedPresentation.status:"pending";
   if(showOpponent&&sharedPresentation.lost)plenoCard.classList.add("pleno-impossible-strong");
   $("#plenoHomeName").textContent=m.home;$("#plenoAwayName").textContent=m.away;
-  $("#plenoHomeLabel").innerHTML=teamInlineHtml(m.home,m.home_logo_url,m.home_position);$("#plenoAwayLabel").innerHTML=teamInlineHtml(m.away,m.away_logo_url,m.away_position);
+  $("#plenoHomeLabel").innerHTML=teamInlineHtml(m.home,m.home_logo_url,positionForMatch(m,m.home_position));$("#plenoAwayLabel").innerHTML=teamInlineHtml(m.away,m.away_logo_url,positionForMatch(m,m.away_position));
   $("#plenoKickoff").innerHTML=`${matchCompetitionBadgeHtml(m)}${matchExceptionBadgeHtml(m)}<span class="pleno-kickoff-time">◷ ${escapeHtml(formatKickoff(m.kickoff))}${!matchCalculated(m)&&!matchExceptionStatus(m)&&m.kickoff?` <small class="inline-countdown" data-countdown="${escapeHtml(m.kickoff)}">${escapeHtml(countdownText(m.kickoff))}</small>`:""}</span>`;$("#plenoKickoff").classList.toggle("pending-time",!m.kickoff);
   const plenoTv=$("#plenoTv");if(plenoTv)plenoTv.innerHTML=finalSportsResult(m)?`<div class="pleno-final-score"><small>FINAL</small><strong>${m.live_home_score}<b>–</b>${m.live_away_score}</strong></div>`:matchResolved(m)?`<div class="pleno-final-score"><small>${m.home_score!=null&&m.away_score!=null?"RESULTADO FINAL":"PLENO OFICIAL SELAE"}</small><strong>${m.home_score!=null&&m.away_score!=null?m.home_score:escapeHtml(actualResultForMatch(m).split("-")[0])}<b>–</b>${m.home_score!=null&&m.away_score!=null?m.away_score:escapeHtml(actualResultForMatch(m).split("-")[1])}</strong></div>`:matchExceptionStatus(m)?`<div class="pleno-final-score exception-score"><small>${escapeHtml(matchExceptionLabel(m).toUpperCase())} · MARCADOR AL INTERRUMPIR</small><strong>${m.live_home_score!=null&&m.live_away_score!=null?`${m.live_home_score}<b>–</b>${m.live_away_score}`:"–"}</strong></div>`:tvBroadcastHtml(m);
   const mp=myPickFor(15),locked=!journeyCanEdit(journey);
