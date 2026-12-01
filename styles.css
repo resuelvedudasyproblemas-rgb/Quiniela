@@ -10664,3 +10664,27 @@ html[data-theme="dark"] #walletDialog .wallet-history-group-head .plus{color:#83
     padding-inline:1px;
   }
 }
+
+/* Copa del Rey en el historial: escudos y nombres sin la columna vacía
+   de clasificación. La fase ocupa una fila distinta a los escudos. */
+.history-fixture-team.no-position,
+.qg-history-team.no-position{
+  grid-template-columns:23px minmax(0,1fr);
+}
+.history-detail-match > .cup-round-row,
+.qg-history-match > .cup-round-row{
+  display:flex;
+  align-items:center;
+  grid-column:1/-1;
+  min-width:0;
+  max-width:100%;
+  margin:7px 0 2px;
+  padding:0 0 0 2px;
+  clear:both;
+}
+.history-detail-match > .cup-round-row .cup-round-chip,
+.qg-history-match > .cup-round-row .cup-round-chip{
+  position:static;
+  max-width:100%;
+  white-space:normal;
+}
