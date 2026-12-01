@@ -148,10 +148,18 @@ function teamInlineHtml(name,logoUrl="",position=null){
   return `<span class="team-inline">${teamCrestHtml(name,"sm",logoUrl)}${teamPositionHtml(position,true)}<span>${escapeHtml(displayTeamName(name))}</span></span>`;
 }
 
+// Aplicar las mejoras nuevas solo a las jornadas publicadas desde
+// diciembre de 2026. Las previas mantienen su presentación histórica.
+// No depender de status=finished: las próximas siguen siendo elegibles
+// cuando terminen y entren en el historial.
+const COPA_VISUAL_DESDE="2026-12-01";
+function copaFutureRulesEnabled(m){
+  if(!isCupCompetition(m))return false;
+  const j=journeys.find(x=>Number(x.id)===Number(m?.journey_id));
+  return Boolean(j&&String(j.draw_date||"").slice(0,10)>=COPA_VISUAL_DESDE);
+}
 function positionForMatch(m,position){
-  // La Copa del Rey es eliminatoria: ningún puesto de liga es
-  // una clasificación válida de esta competición.
-  return isCupCompetition(m)?null:position;
+  return copaFutureRulesEnabled(m)?null:position;
 }
 function fixtureMiniHtml(m){
   return `<span class="fixture-mini"><span class="fixture-mini-team">${teamCrestHtml(m.home,"xs",m.home_logo_url)}${teamPositionHtml(positionForMatch(m,m.home_position),true)}<span>${escapeHtml(displayTeamName(m.home))}</span></span><span class="fixture-mini-sep">–</span><span class="fixture-mini-team">${teamCrestHtml(m.away,"xs",m.away_logo_url)}${teamPositionHtml(positionForMatch(m,m.away_position),true)}<span>${escapeHtml(displayTeamName(m.away))}</span></span></span>${matchExceptionBadgeHtml(m)}`;
@@ -2429,7 +2437,7 @@ function isCupCompetition(comp){
     /copa del rey/i.test(String(comp?.name||comp?.competition_name||""));
 }
 function cupRoundLabel(m){
-  if(!isCupCompetition(m))return "";
+  if(!copaFutureRulesEnabled(m))return "";
   const time=m?.kickoff?new Date(m.kickoff).getTime():NaN;
   // RFEF: segunda eliminatoria del 1 al 3 de diciembre de 2026.
   // Otras rondas: indicar solo que es eliminatoria hasta verificarlas.
@@ -2457,7 +2465,8 @@ function cupFixturesHtmlQ(comp,j){
       <div class="cup-fixture-teams"><div>${teamCrestHtml(m.home,"xs",m.home_logo_url)}<strong>${escapeHtml(m.home.replace(/\s*\([MF]\)$/i,""))}</strong></div>${result}<div>${teamCrestHtml(m.away,"xs",m.away_logo_url)}<strong>${escapeHtml(m.away.replace(/\s*\([MF]\)$/i,""))}</strong></div></div>
     </div>`;
   }).join("");
-  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey · ${escapeHtml(cupRoundLabel(cup[0]))}</h3><p>La Copa del Rey no tiene una clasificación por puntos: cada cruce decide qué equipo continúa. Aquí puedes consultar los partidos de esta jornada.</p></div><div class="cup-fixture-list">${fixtures||'<div class="standings-empty">Todavía no hay cruces disponibles.</div>'}</div></div>`;
+  const label=cupRoundLabel(cup[0]);
+  return `<div class="cup-knockout-panel"><div class="cup-knockout-intro"><span class="cup-knockout-eyebrow">COMPETICIÓN ELIMINATORIA</span><h3>Cruces de Copa del Rey${label?" · "+escapeHtml(label):""}</h3><p>La Copa del Rey no tiene una clasificación por puntos: cada cruce decide qué equipo continúa. Aquí puedes consultar los partidos de esta jornada.</p></div><div class="cup-fixture-list">${fixtures||'<div class="standings-empty">Todavía no hay cruces disponibles.</div>'}</div></div>`;
 }
 function matchCompetitionBadgeHtml(m){
   const name=String(m?.competition_name||"").trim();
